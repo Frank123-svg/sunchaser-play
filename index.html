@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1e39">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="逐日者">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230c2842'/%3E%3Ccircle cx='32' cy='30' r='20' fill='none' stroke='%23ffcf67' stroke-width='5'/%3E%3Cpath d='M32 15 57 50 32 40 7 50Z' fill='%23e7fdff'/%3E%3Cpath d='M32 20 34 40 54 48Z' fill='%2330c2ee'/%3E%3C/svg%3E">
 <title>逐日者 · 星海远征</title>
 <style>
 * {box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1928,7 +1932,7 @@ function lobby(){
  $('mapPick').querySelector('.change').innerHTML=icon('map')+(dayRace?'规则':'换图');
  $('levels').innerHTML=levels.slice(0,4).map((l,i)=>'<button data-level="'+i+'" class="'+(i===cfg.level?'selected':'')+'" '+(dayRace||match||kind===4?'disabled':'')+'>'+l[0]+'</button>').join('');
  if(kind===4)$('levels').innerHTML='<span class="prime">黄金准入 · 强化拦截机 · 空雷封锁</span>';
- document.querySelectorAll('[data-modeid]').forEach((b,i)=>b.classList.toggle('selected',i===kind));
+ document.querySelectorAll('[data-modeid]').forEach(b=>b.classList.toggle('selected',+b.dataset.modeid===kind));
  $('start').textContent=match?'接受挑战':['开始闯关','开始练习','挑战今日','','巅峰起飞'][kind];
  $('social').innerHTML=match?'离开挑战':icon('team')+'好友赛';
 }
@@ -2112,11 +2116,13 @@ function postcards(){
 const action=(label,id,hot=false)=>'<button class="action'+(hot?' hot':'')+'" data-act="'+id+'">'+label+'</button>';
 const rail=p=>'<span class="rail"><b style="width:'+clamp(p*100,0,100)+'%"></b></span>';
 function panel(id,title,content){
+ if(id!==pageOpen)$('snack').hidden=true;
  pageOpen=id;$('popup').hidden=false;$('heading').textContent=title;$('content').innerHTML=content;
  $('content').scrollTop=0;$('exit').focus({preventScroll:true});
  document.querySelector('.home').inert=true;document.querySelector('.toolbar').inert=true;
 }
 function closePanel(abandon=true){
+ $('snack').hidden=true;
  if(abandon&&room&&mode==='home')leaveRoom();
  $('popup').hidden=true;pageOpen='';
  document.querySelector('.home').inert=mode!=='home';document.querySelector('.toolbar').inert=false;
@@ -2168,7 +2174,7 @@ document.addEventListener('click',e=>{
  let d=b.dataset;
  if(d.modeid!=null){if(+d.modeid===4&&tier()<2){snack('巅峰赛需要黄金段位，还差 '+(220-rating())+' RP');return}match=null;kind=+d.modeid;refresh();return}
  if(d.level!=null){save.level=+d.level;refresh();snack(detail(route.level));return}
- if(d.open&&mode==='home'){if(d.open==='friends'&&match){match=null;refresh();return}openPage(d.open);return}
+ if(d.open&&mode==='home'){if(d.open==='friends'&&match){match=null;$('snack').hidden=true;refresh();return}openPage(d.open);return}
  const arg=d.act;if(!arg)return;
  const i=+arg.at(-1);
  if(arg==='area'){regional=!regional;return board(boardIndex)}
@@ -2231,6 +2237,9 @@ function showFriends(){
  '<h3>加入挑战</h3><p>输入房间码，或输入好友在结算页分享的挑战码。挑战码可让你随时在相同地图与难度挑战目标分。</p><div class="strip"><input id="code" maxlength="140" placeholder="房间码或 S3 挑战码" aria-label="邀请编号" autocomplete="off">'+action('加入','join')+'</div><div id="msg" class="gold"></div>')
 }
 let busy=false,timerId=0,offset=0,running=false,finalState='',sessionIndex=0,waitingSubmit=false,joiningCode='';
+addEventListener('hashchange',()=>{
+ if(mode==='home'&&!room&&!busy)inviteCheck()
+});
 function inviteCheck(){
  const hash=location.hash;
  if(!hash)return;
