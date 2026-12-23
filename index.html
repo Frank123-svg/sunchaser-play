@@ -2138,7 +2138,7 @@ function maps(){
 }
 function detail(l){return ['宽光环，稀疏红礁，适合初次飞行。','连续弯道，中段开始出现双侧红礁。','窄光环，部分光环左右移动，提前预判航线。','高速航行，红礁更加密集。','机动空雷、强化拦截机和变化的天气。'][l]+' 基础时速 '+Math.round(levels[l][1]*3.6)+' km/h，得分 ×'+levels[l][5]+'。'}
 function guide(){
- panel('guide','飞行指南','<h3>01　穿过立体光环</h3><p>用 WASD 或方向键升降、转向。按住鼠标移动，或在手机左侧拖动摇杆。对准下一环的中心，掌握高度。空格加速，P 暂停，F 全屏。完整一局约 5 至 10 分钟。</p><h3>02　攻击与防护</h3><p>敌机出现时按住 J 或开火键，击落它可避免受伤。好友赛攻击当前领先的其他在飞玩家，服务器同步后造成 17 点伤害和减速。强脉冲会自动消耗并缩短冷却。按 Q 使用修理包恢复 38 点生命，E 启动护盾。连穿 6 环也能获得护盾。生命耗尽将扣除最多 500 分并救援复飞。</p><h3>03　收集与解锁</h3><p>碰触彩色补给可拾取金币、碎片、修理包、护盾和强脉冲。赛后未用物品入库。背包可携带一份补给，机库可合成外观。第 2、5、8 关各解锁一位飞行员，也可合成或签到获得。</p><h3>04　闯关排位</h3><p>按顺序通过 8 关。完成整局并穿过 60 环即可通关。60 / 120 / 162 环分别获得一、二、三星，三星还需零复飞。只有手动闯关排位可解锁新地图。每日赛全员使用第一张地图，每天更换路线，首达 60 环额外奖励 80 金币。</p><p>'+levels.map((l,i)=>l[0]+' · '+detail(i)).join('<br>')+'</p><h3>05　赛季与巅峰赛</h3><p>每月按北京时间结算。闯关排位与巅峰赛每条航线只累计最高成绩，得分除以 550 并四舍五入，再扣 4 / 7 / 10 / 13 / 16 分。黄金段位开放巅峰赛。好友赛与练习不计段位，巡航及接管不发奖。</p><p>昵称与自选赛区可在档案修改。竞技结算上传匿名编号、昵称、赛区、操作回放与成绩。榜单公开昵称、赛区与成绩。因网络无法连接时仍可本地游玩，存档按设备和网站分别保存。</p>')
+ panel('guide','飞行指南','<h3>01　穿过立体光环</h3><p>用 WASD 或方向键升降、转向。按住鼠标移动，或在手机左侧拖动摇杆。对准下一环的中心，掌握高度。空格加速，P 暂停，F 全屏。完整一局约 5 至 10 分钟。</p><h3>02　攻击与防护</h3><p>敌机出现时按住 J 或开火键，击落它可避免受伤。好友赛攻击当前领先的其他在飞玩家，服务器同步后造成 17 点伤害和减速。强脉冲会自动消耗并缩短冷却。按 Q 使用修理包恢复 38 点生命，E 启动护盾。连穿 6 环也能获得护盾。生命耗尽将扣除最多 500 分并救援复飞。</p><h3>03　收集与解锁</h3><p>碰触彩色补给可拾取金币、碎片、修理包、护盾和强脉冲。赛后未用物品入库。背包可携带一份补给，机库可合成外观。第 2、5、8 关各解锁一位飞行员，也可合成或签到获得。</p><h3>04　闯关排位</h3><p>按顺序通过 8 关。完成整局并穿过 60 环即可通关。60 / 120 / 162 环分别获得一、二、三星，三星还需零复飞。只有手动闯关排位可解锁新地图。每日赛全员使用第一张地图，每天更换路线，首达 60 环额外奖励 80 金币。</p><p>'+levels.map((l,i)=>l[0]+' · '+detail(i)).join('<br>')+'</p><h3>05　赛季与巅峰赛</h3><p>每月按北京时间结算。闯关排位与巅峰赛每条航线只累计最高成绩，得分除以 550 并四舍五入，再扣 4 / 7 / 10 / 13 / 16 分。黄金段位开放巅峰赛。好友赛与练习不计段位，巡航及接管不发奖。</p><p>昵称与自选赛区可在档案修改。联网赛事由境外服务器处理，提交随机编号、昵称、赛区、操作回放与成绩。回放仅用于核验，排行榜保留本月及前两个月的成绩。榜单公开昵称、赛区与成绩。因网络无法连接时仍可本地游玩，存档按设备和网站分别保存。</p>')
 }
 function quests(){
  const items=tasks();
@@ -2148,7 +2148,7 @@ function quests(){
 }
 function profile(){
  let t=tier(),rp=rating(),left=floors[t+1]-rp;
- panel('pilot','飞行档案 · '+crew[save.actor],'<div class="strip"><input id="newname" aria-label="昵称" maxlength="10" value="'+safe(save.tag)+'"><select id="region" aria-label="赛区">'+regions.map((x,i)=>'<option value="'+i+'" '+(i===save.region?'selected':'')+'>'+x+'</option>').join('')+'</select>'+action('保存昵称和赛区','nickname',true)+'</div><p>昵称和赛区将公开显示在排行榜及好友房。请勿填写真实姓名。</p><div class="listrow"><div><span class="bigtext">'+league[t]+' '+rp+' RP</span><br><small>'+save.month+' 赛季　'+(t<6?'距离'+league[t+1]+'还差 '+left+' RP':'已到达最高段位')+'</small></div>'+action(save.ghost?'最佳航迹 · 开':'最佳航迹 · 关','ghost')+'</div><p>'+save.tag+'　Lv.'+(1+floor(save.xp/250))+' · '+save.xp%250+' / 250 XP　'+save.laps+' 局　'+save.rings+' 环　'+stars()+' / 120 星</p><h3>赛季段位</h3><p>'+league.map((s,i)=>s+' '+floors[i]).join('　')+'</p><h3>航线收藏</h3>'+tracks.map((m,i)=>'<div class="listrow"><b>'+m[0]+'</b><div class="gold">'+levels.map((l,j)=>'<span style="display:inline-block;margin:0 6px"><small>'+l[0]+'</small> '+starText(save.stars[keyFor(i,j,0)]||0)+'</span>').join('')+'</div></div>').join('')+'<h3>近期战绩</h3>'+(save.history.map(([m,l,s,n,x,k,h])=>'<div class="listrow"><div>'+tracks[m][0]+' · '+levels[l][0]+'<br><small>'+labels[k]+'　穿环 '+n+'　连击 '+x+'　受损 '+h+'</small></div><strong>'+s+' 分</strong></div>').join('')||'<p>完成第一趟手动飞行后，成绩会出现在这里。</p>')+'<small>本机进度按浏览器保存。可自行选择赛区，不读取定位。</small>')
+ panel('pilot','飞行档案 · '+crew[save.actor],'<div class="strip"><input id="newname" aria-label="昵称" maxlength="10" value="'+safe(save.tag)+'"><select id="region" aria-label="赛区">'+regions.map((x,i)=>'<option value="'+i+'" '+(i===save.region?'selected':'')+'>'+x+'</option>').join('')+'</select>'+action('保存昵称和赛区','nickname',true)+'</div><p>昵称和赛区可公开显示。赛事数据在境外处理，请使用化名。</p><div class="listrow"><div><span class="bigtext">'+league[t]+' '+rp+' RP</span><br><small>'+save.month+' 赛季　'+(t<6?'距离'+league[t+1]+'还差 '+left+' RP':'已到达最高段位')+'</small></div>'+action(save.ghost?'最佳航迹 · 开':'最佳航迹 · 关','ghost')+'</div><p>'+save.tag+'　Lv.'+(1+floor(save.xp/250))+' · '+save.xp%250+' / 250 XP　'+save.laps+' 局　'+save.rings+' 环　'+stars()+' / 120 星</p><h3>赛季段位</h3><p>'+league.map((s,i)=>s+' '+floors[i]).join('　')+'</p><h3>航线收藏</h3>'+tracks.map((m,i)=>'<div class="listrow"><b>'+m[0]+'</b><div class="gold">'+levels.map((l,j)=>'<span style="display:inline-block;margin:0 6px"><small>'+l[0]+'</small> '+starText(save.stars[keyFor(i,j,0)]||0)+'</span>').join('')+'</div></div>').join('')+'<h3>近期战绩</h3>'+(save.history.map(([m,l,s,n,x,k,h])=>'<div class="listrow"><div>'+tracks[m][0]+' · '+levels[l][0]+'<br><small>'+labels[k]+'　穿环 '+n+'　连击 '+x+'　受损 '+h+'</small></div><strong>'+s+' 分</strong></div>').join('')||'<p>完成第一趟手动飞行后，成绩会出现在这里。</p>')+'<small>本机进度按浏览器保存。可自行选择赛区，不读取定位。</small>')
 }
 let boardIndex=0,boardReq=0,regional=false;
 async function board(tab=0){
@@ -2190,7 +2190,7 @@ document.addEventListener('click',e=>{
 });
 
 const publicHome='https://frank123-svg.github.io/sunchaser-play/';
-const remoteHub='https://sunchaser-skycup.preciousbrine1024.chatgpt.site';
+const remoteHub='https://sunchaser-skycup-production.up.railway.app';
 const mirror=location.hostname==='frank123-svg.github.io';
 const homeUrl=()=>online&&!mirror&&location.origin!==remoteHub?location.origin+'/':publicHome;
 function activeTarget(){return room?.players.find(v=>!v.mine&&!v.frames&&v.seen>0)}
@@ -2205,12 +2205,16 @@ const config=()=>({map:route.map,level:route.level,seed:route.seed,pack:route.pa
 const playLink=()=>homeUrl()?'<div class="strip"><a href="'+homeUrl()+'" class="action hot" target="_blank" rel="noopener">打开联网版</a></div>':'';
 async function api(op,values={}){
  if(!online)throw Error('请在联网版使用此功能');
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),9000);
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),['create','join','board','score'].includes(op)?16000:9000);
  let r;
  try{
- const res=await fetch((mirror?remoteHub:'')+'/api/flight',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify({op,id:save.id,tag:save.tag,unlocked:save.unlocked,pack:save.kit,region:save.region,...values})});
+ const res=await fetch((mirror?remoteHub:'')+'/api/flight',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify({op,slim:1,id:save.id,tag:save.tag,unlocked:save.unlocked,pack:save.kit,region:save.region,...values})});
  r=await res.json();
- }catch{throw Error('赛事服务不可用，可继续本机闯关')}
+ if(r.p){
+  r.players=r.p.map(([tag,score,rings,frames,seen,hp,incoming,slot,mine,leader])=>({tag,score,rings,frames,seen:seen?r.now-seen+1:0,hp,incoming,slot,mine,leader}));
+  delete r.p;
+ }
+ }catch{throw Error('赛事暂时连不上，请稍后重试。可继续本机闯关')}
  finally{clearTimeout(timer)}
  if(r.error)throw Error(r.error);return r
 }
@@ -2310,9 +2314,9 @@ async function pulse(start=false){
  if(id!==sessionIndex)return;
  if(e.message.includes('已关闭')){snack(e.message);if(mode==='home')closePanel();else{leaveRoom();toMenu()}return}
  if(pageOpen==='room')$('ready').textContent=e.message;
- if(start)snack(e.message)
+ if(start)snack(e.message);else if(mode==='play')show('联机重连中，飞行继续','#ffde99')
  }
- if(id===sessionIndex&&room&&(mode!=='end'||(room.players.some(v=>!v.frames)&&Date.now()+offset-room.start<625000)))schedule(1450)
+ if(id===sessionIndex&&room&&(mode!=='end'||(room.players.some(v=>!v.frames)&&Date.now()+offset-room.start<625000)))schedule(mode==='play'?1450:2350)
 }
 async function submitRoom(){
  if(!room||waitingSubmit)return;
