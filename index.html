@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./flight192.png">
+<link rel="manifest" href="./game.webmanifest">
 <meta name="theme-color" content="#0b1e39">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -429,6 +432,42 @@ body.narrow #touchBoost{bottom:112px}
 body.narrow .meter{width:104px}
 body.narrow .atlas{grid-template-columns:repeat(2,1fr)}
 body.narrow .signGrid{grid-template-columns:repeat(3,1fr)}
+
+body:not(.compact) .launch{
+ width:clamp(352px,calc(31.4 * var(--vw3)),568px);
+ font-size:clamp(14px,min(calc(1.14 * var(--vw3)),calc(2.45 * var(--vh3))),21px)
+}
+body #mapPick{
+ display:grid;grid-template-columns:25% minmax(0,1fr) auto;align-items:center;
+ height:auto;min-height:max(61px,3.94em);letter-spacing:normal;
+ border-color:#bdeaff55;background:linear-gradient(105deg,#0c1d36ef,#0d3956e0)
+}
+body #mapPick .miniart{align-self:stretch;width:100%;height:auto}
+#mapPick .picktext{padding:.38em .45em;min-width:0;gap:.16em;line-height:1.22;white-space:nowrap}
+#mapPick strong{font-size:1.12em;letter-spacing:.055em}
+#mapPick small{font-size:max(12px,.84em);line-height:1.3;letter-spacing:0;font-variant-numeric:tabular-nums}
+#mapPick .change{min-height:2em;border-left:1px solid #96e8ff42;padding:0 .91em;white-space:nowrap;font-size:.93em;gap:.38em}
+#mapPick .change svg{width:1.18em}
+body.compact #mapPick{height:auto;min-height:46px;grid-template-columns:23% minmax(0,1fr) auto}
+.compact #mapPick .picktext{padding:4px 6px;gap:2px}
+.compact #mapPick strong{font-size:14px}
+.compact #mapPick .change{font-size:12px;padding:0 8px}
+body.narrow #mapPick{grid-template-columns:19% minmax(0,1fr) auto}
+body.narrow #mapPick .change{padding:0 10px;height:24px}
+html,body,html:fullscreen{background:#0b1e39;overscroll-behavior:none}
+@media(orientation:landscape){
+ #arena{--edge:max(clamp(16px,calc(4 * var(--vw3)),65px),env(safe-area-inset-left),env(safe-area-inset-right))}
+ .compact .dock{bottom:max(6px,env(safe-area-inset-bottom),calc(2.8 * var(--vh3)))}
+}
+@media(orientation:portrait){
+ #arena{--edge:max(clamp(16px,calc(4 * var(--vw3)),65px),env(safe-area-inset-top),env(safe-area-inset-bottom))}
+}
+#msg{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#msg:not(:empty){margin:10px 0}
+#msg .action{font-size:14px;padding:7px 13px}
+#msg small{font-size:13px;color:#d3e7fa;display:block;margin-top:5px}
+.netHelp{color:#b9eaf6;font-size:13px;margin:0 0 8px}
+.netHelp button{color:var(--cyan);text-decoration:underline;margin-left:8px;min-height:30px}
 
 </style>
 </head>
@@ -1927,7 +1966,7 @@ function lobby(){
  $('pip').hidden=!tasks().some((m,i)=>m[2]>=m[3]&&!save.claimed.includes(i));
  $('strap').textContent=match?'好友挑战目标　'+match.score+' 分':dayRace?(save.daily?'今日奖励已领取，仍可挑战更高排名。':'今天穿过 60 道光环，额外获得 80 金币。'):kind===1?'自由练习，不影响段位。连穿 6 环获得护盾。':kind===4?'高空雷区与拦截机 · 多段场景连续作战。':'通关需穿过 60 环　·　约 6 分钟一局';
  $('mapName').textContent='0'+(cfg.map+1)+'  '+tracks[cfg.map][0];
- $('mapStat').textContent=levels[cfg.level][0]+'　'+(best()?'最佳 '+best().score+' 分':(cfg.lengthM/1000).toFixed(2)+' km · 180 环');
+ $('mapStat').textContent=levels[cfg.level][0]+'  '+(best()?'最佳 '+best().score+' 分':(cfg.lengthM/1000).toFixed(2)+' km · 180 环');
  $('mini').style.backgroundImage='url('+art[cfg.map]+')';
  $('mapPick').querySelector('.change').innerHTML=icon('map')+(dayRace?'规则':'换图');
  $('levels').innerHTML=levels.slice(0,4).map((l,i)=>'<button data-level="'+i+'" class="'+(i===cfg.level?'selected':'')+'" '+(dayRace||match||kind===4?'disabled':'')+'>'+l[0]+'</button>').join('');
@@ -2202,19 +2241,43 @@ async function shoot(){
 }
 const safe=s=>String(s).replace(/[<>&"']/g,'');
 const config=()=>({map:route.map,level:route.level,seed:route.seed,pack:route.pack});
+const inWX=/micromessenger/i.test(navigator.userAgent);
+const isMirror=true;
+const roomHome=()=>remoteHub+'/';
+const viaBrowser=(code='')=>roomHome()+'?v=31'+(/^[A-F0-9]{7}$/.test(code)?'#room='+code:'#friends');
+async function copyRoomURL(code=''){
+ const link=viaBrowser(code);
+ try{await navigator.clipboard.writeText(link);snack('链接已复制，请粘贴到手机浏览器')}
+ catch{window.prompt('长按复制，粘贴到手机浏览器打开',link)}
+}
+function netStatus(e,op,code){
+ const el=$('msg');
+ if(!el||pageOpen!=='friends')return;
+ el.textContent=e.message;
+ if(!e.net)return;
+ const link=viaBrowser(code);
+ el.innerHTML+='<small>'+(inWX?'微信内连接失败。点右上角「···」选择「在浏览器打开」，或复制下方链接到 Safari 或系统浏览器。':isMirror?'可以直接在联机版继续，当前设备的存档按网址分别保存。':'请检查网络后重试，或复制链接到系统浏览器打开。')+'</small><div class="strip">'+action('重试','netRetry',true)+(isMirror&&!inWX?'<a class="action" href="'+link+'">进入联机版</a>':'')+action('复制联机链接','netCopy')+'</div>';
+ el.querySelector('[data-act=netRetry]').onclick=()=>openRoom(op,code);
+ el.querySelector('[data-act=netCopy]').onclick=()=>copyRoomURL(code);
+ el.scrollIntoView({block:'nearest'})
+}
 const playLink=()=>homeUrl()?'<div class="strip"><a href="'+homeUrl()+'" class="action hot" target="_blank" rel="noopener">打开联网版</a></div>':'';
 async function api(op,values={}){
  if(!online)throw Error('请在联网版使用此功能');
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),['create','join','board','score'].includes(op)?16000:9000);
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),['create','join','board','score'].includes(op)?24000:9000);
  let r;
  try{
- const res=await fetch((mirror?remoteHub:'')+'/api/flight',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify({op,slim:1,id:save.id,tag:save.tag,unlocked:save.unlocked,pack:save.kit,region:save.region,...values})});
+ const res=await fetch((mirror?remoteHub:'')+'/api/flight',{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},signal:ctrl.signal,body:JSON.stringify({op,slim:1,id:save.id,tag:save.tag,unlocked:save.unlocked,pack:save.kit,region:save.region,...values})});
+ if(res.status>=500)throw Object.assign(Error(),{status:res.status});
  r=await res.json();
  if(r.p){
   r.players=r.p.map(([tag,score,rings,frames,seen,hp,incoming,slot,mine,leader])=>({tag,score,rings,frames,seen:seen?r.now-seen+1:0,hp,incoming,slot,mine,leader}));
   delete r.p;
  }
- }catch{throw Error('赛事暂时连不上，请稍后重试。可继续本机闯关')}
+ }catch(e){
+ const msg=navigator.onLine===false?'设备离线，请先连接网络。':ctrl.signal.aborted?'连接超时，请重试。':e.status?'联机服务暂时繁忙，请稍后重试。':'未能连接联机服务。';
+ throw Object.assign(Error(msg),{net:true})
+ }
  finally{clearTimeout(timer)}
  if(r.error)throw Error(r.error);return r
 }
@@ -2236,9 +2299,9 @@ function shareScreen(){
 }
 function showFriends(){
  if(kind===2||kind===4){kind=0;refresh()}
- panel('friends','好友赛','<h3>'+tracks[save.map][0]+' · '+levels[save.level][0]+'</h3><p>2 至 4 人同时起飞，每隔约两秒同步进度和分数。先比得分，同分用时短者胜出。按 J 或点开火键可攻击领先的对手，命中将扣血并减速。好友赛不影响排位。</p><p><strong>合力点灯</strong>　全员完赛，队伍平均每人收集 60 环即可加领 50 金币。留在结算页，等待队友抵达。</p>'+
- (online?'<div class="strip">'+action('创建房间','create',true)+'</div>':'<p>下载版可通过挑战码比成绩。同时开赛请进入联网版。</p>'+playLink())+
- '<h3>加入挑战</h3><p>输入房间码，或输入好友在结算页分享的挑战码。挑战码可让你随时在相同地图与难度挑战目标分。</p><div class="strip"><input id="code" maxlength="140" placeholder="房间码或 S3 挑战码" aria-label="邀请编号" autocomplete="off">'+action('加入','join')+'</div><div id="msg" class="gold"></div>')
+ panel('friends','好友赛',(inWX&&online?'<div class="netHelp">微信内无法联机时，请用系统浏览器打开。<button data-act="openBrowser">复制联机链接</button></div>':'')+'<h3>'+tracks[save.map][0]+' · '+levels[save.level][0]+'</h3><p>2 至 4 人同时起飞，每隔约两秒同步进度和分数。先比得分，同分用时短者胜出。按 J 或点开火键可攻击领先的对手，命中将扣血并减速。好友赛不影响排位。</p><p><strong>合力点灯</strong>　全员完赛，队伍平均每人收集 60 环即可加领 50 金币。留在结算页，等待队友抵达。</p>'+
+ (online?'<div class="strip">'+action('创建房间','create',true)+'</div><div id="msg" role="status" class="gold"></div>':'<p>下载版可通过挑战码比成绩。同时开赛请进入联网版。</p>'+playLink())+
+ '<h3>加入挑战</h3><p>输入房间码，或输入好友在结算页分享的挑战码。挑战码可让你随时在相同地图与难度挑战目标分。</p><div class="strip"><input id="code" maxlength="140" placeholder="房间码或 S3 挑战码" aria-label="邀请编号" autocomplete="off">'+action('加入','join')+'</div>'+(online?'':'<div id="msg" role="status" class="gold"></div>'))
 }
 let busy=false,timerId=0,offset=0,running=false,finalState='',sessionIndex=0,waitingSubmit=false,joiningCode='';
 addEventListener('hashchange',()=>{
@@ -2246,6 +2309,7 @@ addEventListener('hashchange',()=>{
 });
 function inviteCheck(){
  const hash=location.hash;
+ if(hash==='#friends'){showFriends();return}
  if(!hash)return;
  const code=hash.split('=').at(-1).toUpperCase();
  if(!/^([0-9A-F]{7}|S3-[0-7][0-3]-\d{1,6})$/.test(code))return;
@@ -2265,6 +2329,10 @@ function join(value){
 async function openRoom(op,code=''){
  if(busy)return;
  busy=true;let id=++sessionIndex;
+ const ctl=document.querySelectorAll('#content [data-act="join"],#content [data-act="create"]');
+ ctl.forEach(b=>b.disabled=true);
+ const pending=$('msg');
+ const warn=setTimeout(()=>{if(pageOpen==='friends'&&id===sessionIndex&&busy)pending.textContent='正在唤醒联机服务，请稍候…'},3800);
  $('msg').textContent=op==='create'?'正在创建房间…':'正在进入房间…';
  try{
  const t=Date.now();
@@ -2274,8 +2342,8 @@ async function openRoom(op,code=''){
  match=null;room=r;running=false;finalState='';offset=r.now-(t+Date.now())/2;
  panel('room','好友房 · '+room.room,'<h3>'+tracks[r.map][0]+' · '+levels[r.level][0]+'</h3><div id="players"></div><div id="ready" class="gold"></div><div class="strip">'+action('分享房间','invite')+(room.host?action('全员起飞','launch',true):'')+'</div><p>房间码一小时内有效，最多 4 人。倒计时后不能暂停，请保持此页面在前台。</p>');
  drawRoom();schedule(1500)
- }catch(e){if($('msg'))$('msg').textContent=e.message}
- finally{busy=false}
+ }catch(e){if(id===sessionIndex)netStatus(e,op,code)}
+ finally{clearTimeout(warn);busy=false;ctl.forEach(b=>b.disabled=false)}
 }
 function drawRoom(){
  if(!room)return;
@@ -2344,9 +2412,10 @@ function roomResult(){
  $('postState').innerHTML='<span class="aqua">'+(safe(finalState)||(all?'全部完赛':'暂定排名'))+'</span><br>'+lines+'<div class="gold">合力点灯　'+total+' / '+need+' 环'+(won?' · 金币 +50':'')+'</div>'
 }
 function socialAction(a){
+ if(a==='openBrowser')return copyRoomURL($('code')?.value.trim().toUpperCase());
  if(a==='create')openRoom('create');
  if(a==='join')join($('code').value);
- if(a==='invite'&&room)sendLink(homeUrl()+'#room='+room.room,'逐日者 · 加入房间 '+room.room);
+ if(a==='invite'&&room)sendLink(homeUrl()+'?v=31#room='+room.room,'逐日者 · 加入房间 '+room.room);
  if(a==='shareGame')sendLink(homeUrl());
  if(a==='friendPage')showFriends();
  if(a==='launch'&&room?.host&&!room.start)pulse(true)
@@ -2554,14 +2623,51 @@ function animate(stamp){
  }
  render()
 }
-function fullscreen(){
- try{
- if(!document.fullscreenElement)document.documentElement.requestFullscreen().then(()=>{if(touch)screen.orientation?.lock?.('landscape').catch(()=>{})}).catch(()=>{});
- else document.exitFullscreen().catch(()=>{})
- }catch{}
+const rootScreen=document.documentElement;
+const handDevice=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+const launched=!!navigator.standalone||['standalone','fullscreen'].some(v=>matchMedia('(display-mode: '+v+')').matches);
+const canFill=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const filled=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+let fsAsked=false,offerInstall=null;
+const turnWide=()=>{if(handDevice){try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch{}}};
+function explainScreen(){
+ if(mode!=='home'){snack('可在大厅点全屏图标，查看主屏幕启动方式');return}
+ const apple=/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+ panel('display','全屏游玩','<h3>从主屏幕启动</h3><p>'+(inWX?'微信标题栏由微信控制。先点右上角「···」，选择在浏览器打开。':'当前浏览器未能进入全屏。')+'</p><p>'+
+ (apple?'在 Safari 轻点分享，选择「添加到主屏幕」。如有「作为网页 App 打开」选项，请开启。':'在手机浏览器菜单中选择「安装应用」或「添加到主屏幕」。')+'添加后，点主屏幕上的「逐日者」启动。</p><div class="strip">'+(offerInstall?action('安装到主屏幕','installGame',true):'')+action('复制游戏链接','copyMain')+'</div>');
+ const install=document.querySelector('[data-act="installGame"]');
+ if(install)install.onclick=async()=>{const e=offerInstall;offerInstall=null;closePanel();try{await e.prompt()}catch{}};
+ document.querySelector('[data-act="copyMain"]').onclick=async()=>{const u=homeUrl();try{await navigator.clipboard.writeText(u);snack('游戏链接已复制')}catch{prompt('复制游戏链接',u)}}
 }
-$('fs').hidden=!document.fullscreenEnabled;
-$('fs').onclick=fullscreen;$('pause').onclick=$('resume').onclick=pauseGame;
+async function fullscreen(manual=true){
+ fsAsked=true;
+ if(filled()){
+  if(manual){try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
+  return
+ }
+ try{
+  if(!canFill())throw Error();
+  if(rootScreen.requestFullscreen)await rootScreen.requestFullscreen({navigationUI:'hide'});
+  else await rootScreen.webkitRequestFullscreen();
+  turnWide()
+ }catch{if(manual)explainScreen()}
+}
+function firstTap(e){
+ if(!handDevice||launched||fsAsked||!e.isTrusted||!canFill()||e.target.closest('a,input,select,textarea,#fs,[data-open="share"],[data-act="invite"],[data-act="shareGame"],[data-act="openBrowser"]'))return;
+ fullscreen(false)
+}
+document.addEventListener('click',firstTap,true);
+document.addEventListener('touchend',e=>{if(!e.target.closest('button,#popup'))firstTap(e)},{capture:true,passive:true});
+addEventListener('beforeinstallprompt',e=>{offerInstall=e});
+addEventListener('appinstalled',()=>{offerInstall=null});
+for(const evt of ['fullscreenchange','webkitfullscreenchange']){
+ document.addEventListener(evt,()=>{requestAnimationFrame(resize);if(filled())turnWide()})
+}
+if(launched)turnWide();
+$('fs').hidden=launched||(!handDevice&&!canFill());
+$('fs').onclick=()=>fullscreen();
+
+$('pause').onclick=$('resume').onclick=pauseGame;
 $('mute').onclick=()=>music.flip();$('autoLabel').onclick=takeover;
 $('start').onclick=startRace;$('retry').onclick=retryRace;$('watch').onclick=()=>begin(true);
 document.querySelectorAll('.back').forEach(b=>b.onclick=toMenu);
